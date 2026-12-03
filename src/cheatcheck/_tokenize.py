@@ -2,9 +2,11 @@
 
 Python's ``\\w`` does not match combining marks, so ``re.findall(r"\\w+", "नेपाली")`` breaks the word into
 pieces ("न", "प", "ल"). The same happens in Hindi, Bengali, Tamil, Thai, Arabic with vowel marks, and
-accented text in decomposed form. Here a word is a run of letters, digits *and* combining marks, and every
-other non-space character (punctuation, emoji, symbols) is its own token, because "!" or "?" can be a
-giveaway too.
+accented text in decomposed form. Zero-width joiners (U+200C, U+200D), which Nepali and other scripts
+use to shape conjuncts such as "पर्‍यो", stay inside the word too.
+
+Here a word is a run of letters, digits *and* combining marks, and every other non-space character
+(punctuation, emoji, symbols) is its own token, because "!" or "?" can be a giveaway too.
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ def _mark_class() -> str:
 
 @lru_cache(maxsize=1)
 def _pattern() -> re.Pattern:
-    marks = _mark_class()
+    marks = _mark_class() + "\u200c\u200d"  # zero-width (non-)joiners shape conjuncts inside words, e.g. "पर्‍यो"
     w = f"[\\w{marks}]+"
     word = f"{w}(?:['\u2019]{w})*"  # keep apostrophes inside words: don't, n't, rock'n'roll
     other = f"[^\\s\\w{marks}]"
