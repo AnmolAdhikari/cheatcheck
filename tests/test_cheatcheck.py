@@ -189,3 +189,8 @@ def test_cli_clean_data_exit_code(tmp_path, capsys):
 def test_tokenizer_keeps_contractions():
     assert cc.tokenize("They don't know, ca n't stop") == ["they", "don't", "know", ",", "ca", "n't", "stop"]
     assert cc.tokenize("'quoted'") == ["'", "quoted", "'"]
+
+
+def test_zero_width_joiners_stay_inside_words():
+    assert cc.tokenize("धेरै मन पर्\u200dयो।") == ["धेरै", "मन", "पर्\u200dयो", "।"]
+    assert cc.tokenize("क्\u200cष") == ["क्\u200cष"]
